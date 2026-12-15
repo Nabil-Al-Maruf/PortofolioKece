@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.env*
+Referensi/
+Asset gambarku/
+.agents/
+skills-lock.json
+.DS_Store
+Thumbs.db

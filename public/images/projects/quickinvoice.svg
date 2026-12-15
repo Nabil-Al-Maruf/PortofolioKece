@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 36" fill="none">
+  <!-- Minimalist Clean Logo with Lime Accent -->
+  <rect x="0" y="2" width="32" height="32" rx="8" fill="#171717"/>
+  <path d="M9 10H23V13H9V10Z" fill="#FFFFFF"/>
+  <path d="M9 16H20V19H9V16Z" fill="#FFFFFF"/>
+  <path d="M9 22H17V25H9V22Z" fill="#B7FF3C"/>
+  <circle cx="23" cy="23.5" r="2.5" fill="#B7FF3C"/>
+  
+  <!-- Typography QuickInvoice -->
+  <text x="42" y="24" font-family="'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="20" font-weight="800" letter-spacing="-0.5" fill="#171717">Quick<tspan fill="#171717" font-weight="500">Invoice</tspan></text>
+</svg>
