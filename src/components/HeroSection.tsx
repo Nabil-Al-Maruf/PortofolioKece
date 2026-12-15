@@ -1,4 +1,5 @@
 import * as React from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import { ArrowDown, ArrowRight, Layers, ShieldCheck } from "lucide-react";
 
 import { HeroScene3D } from "@/components/HeroScene3D";
@@ -53,6 +54,8 @@ export function HeroSection() {
   const { language, pick } = useLanguage();
   const copy = COPY[language];
   const hero = copy.hero;
+  const prefersReducedMotion = useReducedMotion();
+  const easeCurve = [0.22, 1, 0.36, 1] as const;
 
   const floatingLeft = {
     title: pick({
@@ -95,24 +98,29 @@ export function HeroSection() {
         </div>
 
         {/* Centered editorial headline stack */}
-        <div className="relative z-20 mx-auto max-w-3xl text-center">
+        <motion.div
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.65, ease: easeCurve }}
+          className="relative z-20 mx-auto max-w-3xl text-center"
+        >
           <p className="mb-3 font-mono text-[11px] tracking-[0.18em] text-muted-foreground uppercase">
             {hero.eyebrow}
           </p>
 
-          <h1 className="font-serif text-[2.85rem] leading-[1.03] font-normal tracking-[-0.025em] text-foreground sm:text-6xl md:text-[4.35rem] lg:text-[4.85rem]">
+          <h1 className="font-serif text-[2.65rem] leading-[1.03] font-normal tracking-[-0.025em] text-foreground sm:text-6xl md:text-[4.35rem] lg:text-[4.85rem]">
             <span className="block">{hero.headlineTop}</span>
             <em className="block font-serif italic">{hero.headlineItalic}</em>
           </h1>
 
-          <p className="mx-auto mt-5 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+          <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-muted-foreground sm:mt-5 sm:text-base">
             {hero.subheadline}
           </p>
 
-          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+          <div className="mt-6 flex flex-col items-stretch justify-center gap-2.5 sm:mt-7 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
             <Button
               asChild
-              className="h-11 rounded-full bg-primary px-6 text-sm font-medium text-primary-foreground shadow-none hover:bg-primary/90"
+              className="h-11 rounded-full bg-primary px-6 text-sm font-medium text-primary-foreground shadow-none transition-transform active:scale-[0.97] hover:bg-primary/90"
             >
               <a href="#works">
                 <span>{hero.primaryCta}</span>
@@ -123,17 +131,17 @@ export function HeroSection() {
             <Button
               asChild
               variant="outline"
-              className="h-11 rounded-full border-border bg-card px-6 text-sm font-medium text-foreground shadow-none hover:bg-secondary"
+              className="h-11 rounded-full border-border bg-card px-6 text-sm font-medium text-foreground shadow-none transition-transform active:scale-[0.97] hover:bg-secondary"
             >
               <a href="#contact">{hero.secondaryCta}</a>
             </Button>
           </div>
-        </div>
+        </motion.div>
 
         {/* Center orbital visual stage: 3D canvas + masked portrait + flanking micro-cards */}
-        <div className="relative mx-auto mt-6 max-w-5xl sm:mt-8 lg:mt-10">
+        <div className="relative mx-auto mt-4 max-w-5xl sm:mt-8 lg:mt-10">
           {/* 3D Orbital Canvas spanning the full stage */}
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-[320px] sm:h-[400px] md:h-[460px]">
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-[270px] sm:h-[400px] md:h-[460px]">
             <HeroScene3D />
           </div>
 
@@ -162,7 +170,13 @@ export function HeroSection() {
 
           {/* Left floating micro-card (desktop) */}
           <aside className="relative z-20 hidden lg:block">
-            <div className="absolute -top-4 left-0 w-[212px] -rotate-3 rounded-2xl border border-border bg-card p-4 shadow-[0_10px_30px_rgba(20,20,19,0.06)]">
+            <motion.div
+              initial={prefersReducedMotion ? false : { opacity: 0, x: -24, y: 12 }}
+              animate={{ opacity: 1, x: 0, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.25, ease: easeCurve }}
+              whileHover={prefersReducedMotion ? undefined : { y: -4, rotate: -1.5 }}
+              className="absolute -top-4 left-0 w-[212px] -rotate-3 rounded-2xl border border-border bg-card p-4 shadow-[0_10px_30px_rgba(20,20,19,0.06)] transition-shadow hover:shadow-[0_14px_34px_rgba(20,20,19,0.09)]"
+            >
               <div className="mb-3 inline-flex size-8 items-center justify-center rounded-lg border border-border bg-secondary text-foreground">
                 <Layers className="size-4" aria-hidden="true" />
               </div>
@@ -172,12 +186,18 @@ export function HeroSection() {
               <p className="mt-1.5 text-[11px] leading-relaxed text-muted-foreground">
                 {floatingLeft.detail}
               </p>
-            </div>
+            </motion.div>
           </aside>
 
           {/* Right floating micro-card (desktop) */}
           <aside className="relative z-20 hidden lg:block">
-            <div className="absolute top-6 right-0 w-[218px] rotate-3 rounded-2xl border border-border bg-card p-4 shadow-[0_10px_30px_rgba(20,20,19,0.06)]">
+            <motion.div
+              initial={prefersReducedMotion ? false : { opacity: 0, x: 24, y: 12 }}
+              animate={{ opacity: 1, x: 0, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.35, ease: easeCurve }}
+              whileHover={prefersReducedMotion ? undefined : { y: -4, rotate: 1.5 }}
+              className="absolute top-6 right-0 w-[218px] rotate-3 rounded-2xl border border-border bg-card p-4 shadow-[0_10px_30px_rgba(20,20,19,0.06)] transition-shadow hover:shadow-[0_14px_34px_rgba(20,20,19,0.09)]"
+            >
               <div className="mb-3 flex items-center justify-between gap-2">
                 <div className="flex -space-x-1.5">
                   {floatingRight.tags.map((tag) => (
@@ -199,11 +219,16 @@ export function HeroSection() {
               <p className="mt-1.5 text-[11px] leading-relaxed text-muted-foreground">
                 {floatingRight.detail}
               </p>
-            </div>
+            </motion.div>
           </aside>
 
           {/* Masked Portrait */}
-          <div className="relative z-10 mx-auto flex h-[320px] max-w-[720px] items-end justify-center sm:h-[400px] md:h-[460px]">
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.96, y: 16 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.12, ease: easeCurve }}
+            className="relative z-10 mx-auto flex h-[270px] max-w-[720px] items-end justify-center sm:h-[400px] md:h-[460px]"
+          >
             <img
               src={portraitSrc}
               alt={hero.portraitAlt}
@@ -222,13 +247,19 @@ export function HeroSection() {
             {/* Soft bottom dissolve into #FAF9F6 */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#FAF9F6] via-[#FAF9F6]/70 to-transparent sm:h-24"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#FAF9F6] via-[#FAF9F6]/70 to-transparent sm:h-24"
             />
-          </div>
+          </motion.div>
 
-          {/* Mobile / Tablet stacked micro-cards */}
-          <div className="relative z-20 mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:hidden">
-            <div className="rounded-2xl border border-border bg-card p-4">
+          {/* Mobile / Tablet stacked micro-cards with staggered motion */}
+          <div className="relative z-20 mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:hidden">
+            <motion.div
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{ duration: 0.45, ease: easeCurve }}
+              className="rounded-2xl border border-border bg-card/95 p-4 shadow-xs"
+            >
               <div className="mb-2.5 inline-flex size-8 items-center justify-center rounded-lg border border-border bg-secondary text-foreground">
                 <Layers className="size-4" aria-hidden="true" />
               </div>
@@ -238,9 +269,15 @@ export function HeroSection() {
               <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
                 {floatingLeft.detail}
               </p>
-            </div>
+            </motion.div>
 
-            <div className="rounded-2xl border border-border bg-card p-4">
+            <motion.div
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{ duration: 0.45, delay: 0.08, ease: easeCurve }}
+              className="rounded-2xl border border-border bg-card/95 p-4 shadow-xs"
+            >
               <div className="mb-2.5 flex items-center justify-between gap-2">
                 <div className="flex -space-x-1.5">
                   {floatingRight.tags.map((tag) => (
@@ -262,7 +299,7 @@ export function HeroSection() {
               <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
                 {floatingRight.detail}
               </p>
-            </div>
+            </motion.div>
           </div>
         </div>
 

@@ -1,4 +1,6 @@
 import * as React from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { ChevronDown } from "lucide-react";
 import { COPY } from "@/data/i18n";
 import { useLanguage } from "@/context/LanguageContext";
 import { Badge } from "@/components/ui/badge";
@@ -76,10 +78,23 @@ const PILLAR_DETAILS: PillarDetail[] = [
 export function CapabilitiesSection() {
   const { language } = useLanguage();
   const copy = COPY[language].capabilities;
+  const prefersReducedMotion = useReducedMotion();
   const [activeIndex, setActiveIndex] = React.useState<number>(0);
 
   const activeGroup = copy.groups[activeIndex] ?? copy.groups[0];
   const activeDetail = PILLAR_DETAILS[activeIndex] ?? PILLAR_DETAILS[0];
+
+  const handleOpenProject = (projTitle: string) => {
+    window.dispatchEvent(
+      new CustomEvent("portfolio:open-project", { detail: projTitle })
+    );
+    const worksEl = document.getElementById("works");
+    if (worksEl) {
+      worksEl.scrollIntoView({
+        behavior: prefersReducedMotion ? "auto" : "smooth",
+      });
+    }
+  };
 
   return (
     <section
@@ -155,63 +170,94 @@ export function CapabilitiesSection() {
                     </div>
 
                     <span
-                      className={`shrink-0 font-mono text-[11px] uppercase tracking-[0.1em] transition-colors duration-200 ${
+                      className={`inline-flex shrink-0 items-center gap-2 font-mono text-[11px] uppercase tracking-[0.1em] transition-colors duration-200 ${
                         isActive ? "text-[#141413]" : "text-[#5E5B55]"
                       }`}
                     >
-                      {group.items.length}{" "}
-                      {language === "en" ? "Tools" : "Alat"}
+                      <span>
+                        {group.items.length}{" "}
+                        {language === "en" ? "Tools" : "Alat"}
+                      </span>
+                      <ChevronDown
+                        className={`size-4 transition-transform duration-300 lg:hidden ${
+                          isActive ? "rotate-180" : "rotate-0"
+                        }`}
+                        aria-hidden="true"
+                      />
                     </span>
                   </button>
 
-                  {/* Mobile / Tablet inline expansion so all details remain reachable without hover */}
-                  {isActive && (
-                    <div className="flex flex-col gap-4 pb-7 pl-8 sm:pl-10 lg:hidden">
-                      <p className="text-sm leading-relaxed text-[#5E5B55]">
-                        {language === "en"
-                          ? detail.summaryEn
-                          : detail.summaryId}
-                      </p>
+                  {/* Mobile / Tablet smooth accordion expansion */}
+                  <AnimatePresence initial={false}>
+                    {isActive && (
+                      <motion.div
+                        key={`mobile-detail-${idx}`}
+                        initial={
+                          prefersReducedMotion
+                            ? false
+                            : { height: 0, opacity: 0 }
+                        }
+                        animate={{ height: "auto", opacity: 1 }}
+                        exit={
+                          prefersReducedMotion
+                            ? undefined
+                            : { height: 0, opacity: 0 }
+                        }
+                        transition={{
+                          duration: prefersReducedMotion ? 0 : 0.3,
+                          ease: [0.22, 1, 0.36, 1],
+                        }}
+                        className="overflow-hidden lg:hidden"
+                      >
+                        <div className="flex flex-col gap-4 pb-7 pl-6 sm:pl-10">
+                          <p className="text-sm leading-relaxed text-[#5E5B55]">
+                            {language === "en"
+                              ? detail.summaryEn
+                              : detail.summaryId}
+                          </p>
 
-                      <div>
-                        <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#5E5B55]">
-                          {language === "en"
-                            ? "Verified Stack"
-                            : "Teknologi Terpakai"}
-                        </p>
-                        <div className="mt-2 flex flex-wrap gap-1.5">
-                          {group.items.map((item) => (
-                            <Badge
-                              key={item}
-                              variant="secondary"
-                              className="rounded-sm bg-[#F2EFE9] px-2.5 py-1 font-mono text-[11px] font-normal text-[#141413]"
-                            >
-                              {item}
-                            </Badge>
-                          ))}
-                        </div>
-                      </div>
+                          <div>
+                            <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#5E5B55]">
+                              {language === "en"
+                                ? "Verified Stack"
+                                : "Teknologi Terpakai"}
+                            </p>
+                            <div className="mt-2 flex flex-wrap gap-1.5">
+                              {group.items.map((item) => (
+                                <Badge
+                                  key={item}
+                                  variant="secondary"
+                                  className="rounded-sm bg-[#F2EFE9] px-2.5 py-1 font-mono text-[11px] font-normal text-[#141413]"
+                                >
+                                  {item}
+                                </Badge>
+                              ))}
+                            </div>
+                          </div>
 
-                      <div>
-                        <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#5E5B55]">
-                          {language === "en"
-                            ? "Shipped In"
-                            : "Dipakai Pada"}
-                        </p>
-                        <div className="mt-2 flex flex-wrap gap-2">
-                          {detail.projects.map((proj) => (
-                            <a
-                              key={proj}
-                              href="#works"
-                              className="inline-flex min-h-11 items-center border border-[#E8E5DF] bg-[#FFFFFF] px-3 py-2 text-xs font-medium text-[#141413] transition-colors hover:border-[#141413]"
-                            >
-                              {proj}
-                            </a>
-                          ))}
+                          <div>
+                            <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#5E5B55]">
+                              {language === "en"
+                                ? "Shipped In"
+                                : "Dipakai Pada"}
+                            </p>
+                            <div className="mt-2 flex flex-wrap gap-2">
+                              {detail.projects.map((proj) => (
+                                <button
+                                  key={proj}
+                                  type="button"
+                                  onClick={() => handleOpenProject(proj)}
+                                  className="inline-flex min-h-11 items-center border border-[#E8E5DF] bg-[#FFFFFF] px-3 py-2 text-xs font-medium text-[#141413] transition-all active:scale-[0.97] hover:border-[#141413]"
+                                >
+                                  {proj}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
                         </div>
-                      </div>
-                    </div>
-                  )}
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
               );
             })}
@@ -280,13 +326,14 @@ export function CapabilitiesSection() {
               </p>
               <div className="mt-2.5 flex flex-wrap gap-2">
                 {activeDetail.projects.map((proj) => (
-                  <a
+                  <button
                     key={proj}
-                    href="#works"
-                    className="inline-flex min-h-11 items-center border border-[#E8E5DF] bg-[#FAF9F6] px-3 py-2 text-xs font-medium text-[#141413] transition-colors hover:border-[#141413] hover:bg-[#F2EFE9] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#141413]"
+                    type="button"
+                    onClick={() => handleOpenProject(proj)}
+                    className="inline-flex min-h-11 items-center border border-[#E8E5DF] bg-[#FAF9F6] px-3 py-2 text-xs font-medium text-[#141413] transition-all active:scale-[0.97] hover:border-[#141413] hover:bg-[#F2EFE9] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#141413]"
                   >
                     {proj}
-                  </a>
+                  </button>
                 ))}
               </div>
             </div>

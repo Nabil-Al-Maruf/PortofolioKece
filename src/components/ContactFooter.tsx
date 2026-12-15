@@ -24,11 +24,23 @@ export function ContactFooter() {
   const footer = dict.footer;
 
   const [copied, setCopied] = React.useState(false);
+  const [draftCopied, setDraftCopied] = React.useState(false);
   const [name, setName] = React.useState("");
   const [email, setEmail] = React.useState("");
   const [message, setMessage] = React.useState("");
   const [errors, setErrors] = React.useState<FormErrors>({});
   const [draftOpened, setDraftOpened] = React.useState(false);
+
+  const handleCopyDraft = React.useCallback(async () => {
+    const formatted = `To: ${meta.email}\n${pick({ en: "Name", id: "Nama" })}: ${name.trim()}\nEmail: ${email.trim()}\n\n${message.trim()}`;
+    try {
+      await navigator.clipboard.writeText(formatted);
+      setDraftCopied(true);
+      window.setTimeout(() => setDraftCopied(false), 2500);
+    } catch {
+      // Clipboard API unavailable
+    }
+  }, [email, message, meta.email, name, pick]);
 
   const handleCopyEmail = React.useCallback(async () => {
     try {
@@ -355,15 +367,38 @@ export function ContactFooter() {
                 </Button>
 
                 {draftOpened ? (
-                  <p
+                  <div
                     role="status"
-                    className="rounded-lg border border-border bg-secondary/70 px-4 py-3 text-xs leading-relaxed text-[#FAF9F6]"
+                    className="flex flex-col gap-3 rounded-lg border border-border bg-secondary/70 px-4 py-3 text-xs leading-relaxed text-[#FAF9F6]"
                   >
-                    {pick({
-                      en: `Email draft opened for ${meta.email}. Nothing is sent or stored by a server on this page. Please press send inside your email client.`,
-                      id: `Draf email dibuka untuk ${meta.email}. Halaman ini tidak mengirim atau menyimpan data di server. Silakan tekan kirim di aplikasi email Anda.`,
-                    })}
-                  </p>
+                    <p>
+                      {pick({
+                        en: `Email draft opened for ${meta.email}. Nothing is sent or stored by a server on this page. Please press send inside your email client.`,
+                        id: `Draf email dibuka untuk ${meta.email}. Halaman ini tidak mengirim atau menyimpan data di server. Silakan tekan kirim di aplikasi email Anda.`,
+                      })}
+                    </p>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={handleCopyDraft}
+                      className="min-h-11 w-fit rounded-full border-border bg-card px-4 text-xs text-[#FAF9F6] hover:bg-accent hover:text-[#FAF9F6]"
+                    >
+                      {draftCopied ? (
+                        <Check className="size-3.5" aria-hidden="true" />
+                      ) : (
+                        <Copy className="size-3.5" aria-hidden="true" />
+                      )}
+                      <span>
+                        {draftCopied
+                          ? pick({ en: "Draft copied", id: "Draf tersalin" })
+                          : pick({
+                              en: "Copy formatted message",
+                              id: "Salin pesan jika aplikasi email tidak terbuka",
+                            })}
+                      </span>
+                    </Button>
+                  </div>
                 ) : null}
               </div>
             </form>

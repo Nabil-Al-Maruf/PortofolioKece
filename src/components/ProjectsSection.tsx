@@ -1,4 +1,5 @@
 import * as React from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 
 import { ProjectModal } from "@/components/ProjectModal";
@@ -20,11 +21,35 @@ const MAX_VISIBLE_STACK = 4;
 export function ProjectsSection() {
   const { language, pick } = useLanguage();
   const copy = COPY[language].projects;
+  const prefersReducedMotion = useReducedMotion();
 
   const [filter, setFilter] = React.useState<FilterValue>("all");
   const [selectedProject, setSelectedProject] = React.useState<Project | null>(
     null
   );
+
+  React.useEffect(() => {
+    const handleOpenProject = (event: Event) => {
+      const detail = (event as CustomEvent<string>).detail;
+      if (!detail) return;
+      const needle = detail.toLowerCase();
+      const match = PROJECTS.find(
+        (p) =>
+          p.title.toLowerCase() === needle ||
+          p.title.toLowerCase().includes(needle) ||
+          needle.includes(p.title.toLowerCase()) ||
+          p.id.toLowerCase() === needle
+      );
+      if (match) {
+        setFilter("all");
+        setSelectedProject(match);
+      }
+    };
+
+    window.addEventListener("portfolio:open-project", handleOpenProject);
+    return () =>
+      window.removeEventListener("portfolio:open-project", handleOpenProject);
+  }, []);
 
   const filteredProjects = React.useMemo(() => {
     if (filter === "all") return PROJECTS;
@@ -103,145 +128,167 @@ export function ProjectsSection() {
             data-slot="projects-stack"
             className="flex flex-col gap-6 md:gap-10"
           >
-            {filteredProjects.map((project, idx) => {
-              const visibleStack = project.techStack.slice(
-                0,
-                MAX_VISIBLE_STACK
-              );
-              const remainingStackCount =
-                project.techStack.length - visibleStack.length;
-              const stickyTopOffset = `calc(5.25rem + ${idx * 1.15}rem)`;
+            <AnimatePresence mode="popLayout">
+              {filteredProjects.map((project, idx) => {
+                const visibleStack = project.techStack.slice(
+                  0,
+                  MAX_VISIBLE_STACK
+                );
+                const remainingStackCount =
+                  project.techStack.length - visibleStack.length;
+                const stickyTopOffset = `calc(5.25rem + ${idx * 1.15}rem)`;
 
-              return (
-                <article
-                  key={project.id}
-                  data-slot="project-card"
-                  style={
-                    {
-                      "--stack-top": stickyTopOffset,
-                    } as React.CSSProperties
-                  }
-                  className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-shadow duration-200 hover:shadow-md md:sticky md:top-[var(--stack-top)]"
-                >
-                  <div className="grid grid-cols-1 md:grid-cols-12">
-                    {/* Left Editorial Column */}
-                    <div className="flex flex-col justify-between gap-6 p-6 sm:p-8 md:col-span-6 lg:p-10">
-                      <div className="flex flex-col gap-4">
-                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-4">
-                          <div className="flex items-center gap-2.5">
-                            <span className="font-mono text-xs font-medium tracking-widest text-muted-foreground">
-                              {project.index}
+                return (
+                  <motion.article
+                    key={project.id}
+                    layout={!prefersReducedMotion}
+                    initial={
+                      prefersReducedMotion ? false : { opacity: 0, y: 22 }
+                    }
+                    whileInView={{ opacity: 1, y: 0 }}
+                    exit={
+                      prefersReducedMotion
+                        ? undefined
+                        : { opacity: 0, scale: 0.98 }
+                    }
+                    viewport={{ once: true, amount: 0.12 }}
+                    transition={{
+                      duration: prefersReducedMotion ? 0 : 0.48,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                    data-slot="project-card"
+                    style={
+                      {
+                        "--stack-top": stickyTopOffset,
+                      } as React.CSSProperties
+                    }
+                    className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-shadow duration-200 hover:shadow-md md:sticky md:top-[var(--stack-top)]"
+                  >
+                    <div className="grid grid-cols-1 md:grid-cols-12">
+                      {/* Left Editorial Column */}
+                      <div className="order-2 flex flex-col justify-between gap-6 p-5 sm:p-8 md:order-1 md:col-span-6 lg:p-10">
+                        <div className="flex flex-col gap-4">
+                          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-4">
+                            <div className="flex items-center gap-2.5">
+                              <span className="font-mono text-xs font-medium tracking-widest text-muted-foreground">
+                                {project.index}
+                              </span>
+                              <Badge variant="secondary">
+                                {pick(project.categoryLabel)}
+                              </Badge>
+                            </div>
+                            <span className="font-mono text-xs text-muted-foreground">
+                              {project.year}
                             </span>
-                            <Badge variant="secondary">
-                              {pick(project.categoryLabel)}
-                            </Badge>
                           </div>
-                          <span className="font-mono text-xs text-muted-foreground">
-                            {project.year}
-                          </span>
+
+                          <div className="flex flex-col gap-2">
+                            <h3 className="font-serif text-3xl leading-tight font-normal tracking-tight text-foreground sm:text-4xl">
+                              {project.title}
+                            </h3>
+                            <p className="text-sm leading-relaxed font-medium text-foreground/85 sm:text-base">
+                              {pick(project.subtitle)}
+                            </p>
+                            <p className="text-sm leading-relaxed text-muted-foreground">
+                              {pick(project.summary)}
+                            </p>
+                          </div>
                         </div>
 
-                        <div className="flex flex-col gap-2">
-                          <h3 className="font-serif text-3xl leading-tight font-normal tracking-tight text-foreground sm:text-4xl">
-                            {project.title}
-                          </h3>
-                          <p className="text-sm leading-relaxed font-medium text-foreground/85 sm:text-base">
-                            {pick(project.subtitle)}
-                          </p>
-                          <p className="text-sm leading-relaxed text-muted-foreground">
-                            {pick(project.summary)}
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="flex flex-col gap-5">
-                        <div
-                          className="flex flex-wrap gap-1.5"
-                          aria-label={copy.labels.stack}
-                        >
-                          {visibleStack.map((tech) => (
-                            <Badge
-                              key={tech}
-                              variant="outline"
-                              className="font-mono text-xs"
-                            >
-                              {tech}
-                            </Badge>
-                          ))}
-                          {remainingStackCount > 0 ? (
-                            <Badge
-                              variant="secondary"
-                              className="font-mono text-xs"
-                            >
-                              +{remainingStackCount}
-                            </Badge>
-                          ) : null}
-                        </div>
-
-                        <div className="flex flex-wrap items-center gap-3">
-                          <Button
-                            type="button"
-                            size="lg"
-                            onClick={() => setSelectedProject(project)}
-                            className="min-h-11 rounded-full px-6"
+                        <div className="flex flex-col gap-5">
+                          <div
+                            className="flex flex-wrap gap-1.5"
+                            aria-label={copy.labels.stack}
                           >
-                            {copy.labels.viewDetails}
-                          </Button>
-
-                          {project.liveUrl ? (
-                            <Button
-                              asChild
-                              variant="outline"
-                              size="lg"
-                              className="min-h-11 rounded-full px-5"
-                            >
-                              <a
-                                href={project.liveUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
+                            {visibleStack.map((tech) => (
+                              <Badge
+                                key={tech}
+                                variant="outline"
+                                className="font-mono text-xs"
                               >
-                                <span>{copy.labels.visitLive}</span>
-                                <ArrowUpRight
-                                  className="size-4"
-                                  aria-hidden="true"
-                                />
-                              </a>
+                                {tech}
+                              </Badge>
+                            ))}
+                            {remainingStackCount > 0 ? (
+                              <Badge
+                                variant="secondary"
+                                className="font-mono text-xs"
+                              >
+                                +{remainingStackCount}
+                              </Badge>
+                            ) : null}
+                          </div>
+
+                          <div className="flex flex-wrap items-center gap-3">
+                            <Button
+                              type="button"
+                              size="lg"
+                              onClick={() => setSelectedProject(project)}
+                              className="min-h-11 rounded-full px-6 transition-transform active:scale-[0.97]"
+                            >
+                              {copy.labels.viewDetails}
                             </Button>
-                          ) : null}
+
+                            {project.liveUrl ? (
+                              <Button
+                                asChild
+                                variant="outline"
+                                size="lg"
+                                className="min-h-11 rounded-full px-5 transition-transform active:scale-[0.97]"
+                              >
+                                <a
+                                  href={project.liveUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                >
+                                  <span>{copy.labels.visitLive}</span>
+                                  <ArrowUpRight
+                                    className="size-4"
+                                    aria-hidden="true"
+                                  />
+                                </a>
+                              </Button>
+                            ) : null}
+                          </div>
                         </div>
                       </div>
-                    </div>
 
-                    {/* Right Visual Preview Column */}
-                    <div className="border-t border-border bg-secondary/50 md:col-span-6 md:border-t-0 md:border-l">
-                      {project.imageKind === "icon" ? (
-                        <div className="flex h-64 w-full items-center justify-center p-10 md:h-full md:min-h-[380px]">
-                          <img
-                            src={`${import.meta.env.BASE_URL}${project.image}`}
-                            alt={project.title}
-                            loading="lazy"
-                            width={160}
-                            height={160}
-                            className="size-32 rounded-2xl object-contain sm:size-40"
-                          />
-                        </div>
-                      ) : (
-                        <div className="h-64 w-full overflow-hidden bg-muted md:h-full md:min-h-[380px]">
-                          <img
-                            src={`${import.meta.env.BASE_URL}${project.image}`}
-                            alt={project.title}
-                            loading="lazy"
-                            width={1280}
-                            height={800}
-                            className="size-full object-cover object-top"
-                          />
-                        </div>
-                      )}
+                      {/* Right Visual Preview Column (Top on Mobile, Clickable to Inspect) */}
+                      <button
+                        type="button"
+                        onClick={() => setSelectedProject(project)}
+                        aria-label={`${copy.labels.viewDetails}: ${project.title}`}
+                        className="group relative order-1 block w-full border-b border-border bg-secondary/50 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring md:order-2 md:col-span-6 md:border-b-0 md:border-l"
+                      >
+                        {project.imageKind === "icon" ? (
+                          <div className="flex h-52 w-full items-center justify-center p-8 sm:h-64 sm:p-10 md:h-full md:min-h-[380px]">
+                            <img
+                              src={`${import.meta.env.BASE_URL}${project.image}`}
+                              alt={project.title}
+                              loading="lazy"
+                              width={160}
+                              height={160}
+                              className="size-28 rounded-2xl object-contain transition-transform duration-300 group-hover:scale-105 sm:size-40"
+                            />
+                          </div>
+                        ) : (
+                          <div className="h-52 w-full overflow-hidden bg-muted sm:h-64 md:h-full md:min-h-[380px]">
+                            <img
+                              src={`${import.meta.env.BASE_URL}${project.image}`}
+                              alt={project.title}
+                              loading="lazy"
+                              width={1280}
+                              height={800}
+                              className="size-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
+                            />
+                          </div>
+                        )}
+                      </button>
                     </div>
-                  </div>
-                </article>
-              );
-            })}
+                  </motion.article>
+                );
+              })}
+            </AnimatePresence>
           </div>
         )}
       </div>

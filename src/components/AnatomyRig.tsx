@@ -2126,13 +2126,29 @@ export function AnatomyRig() {
                         ...(activeTier.extraExamples ?? []),
                       ])
                     ).map((ex) => (
-                      <Badge
+                      <button
                         key={ex}
-                        variant="outline"
-                        className="rounded-sm border-[#E8E5DF] px-2.5 py-1 text-xs font-medium text-[#141413]"
+                        type="button"
+                        onClick={() => {
+                          if (ex.toLowerCase().includes("blender")) {
+                            document
+                              .getElementById("beyond")
+                              ?.scrollIntoView({ behavior: "smooth" });
+                            return;
+                          }
+                          window.dispatchEvent(
+                            new CustomEvent("portfolio:open-project", {
+                              detail: ex,
+                            })
+                          );
+                          document
+                            .getElementById("works")
+                            ?.scrollIntoView({ behavior: "smooth" });
+                        }}
+                        className="inline-flex min-h-11 items-center rounded-sm border border-[#E8E5DF] bg-[#FAF9F6] px-3 py-1.5 text-xs font-medium text-[#141413] transition-all active:scale-[0.97] hover:border-[#141413] hover:bg-[#F2EFE9] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#141413]"
                       >
                         {ex}
-                      </Badge>
+                      </button>
                     ))}
                   </div>
                 </div>

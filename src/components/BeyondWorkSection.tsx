@@ -194,30 +194,39 @@ export function BeyondWorkSection() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          {BEYOND_WORK_ITEMS.map((item) => (
-            <button
+        <div className="grid grid-cols-2 gap-3 sm:gap-4">
+          {BEYOND_WORK_ITEMS.map((item, idx) => (
+            <motion.button
               key={item.id}
               type="button"
               data-slot="beyond-card"
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
+              viewport={{ once: true, amount: 0.15 }}
+              transition={{
+                duration: prefersReducedMotion ? 0 : 0.42,
+                delay: prefersReducedMotion ? 0 : (idx % 2) * 0.06,
+                ease: [0.22, 1, 0.36, 1],
+              }}
               onClick={() => setSelectedItem(item)}
               className="group flex flex-col overflow-hidden rounded-xl border border-border bg-card text-left shadow-xs transition-all hover:border-foreground/30 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <BeyondCardVisual item={item} />
-              <div className="flex flex-col gap-1.5 border-t border-border p-4">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-[11px] uppercase text-muted-foreground">
+              <BeyondCardVisual item={item} compact />
+              <div className="flex flex-1 flex-col gap-1 border-t border-border p-3 sm:p-4">
+                <div className="flex items-center justify-between gap-1.5">
+                  <span className="truncate font-mono text-[10px] uppercase text-muted-foreground sm:text-[11px]">
                     {pick(item.category)}
                   </span>
-                  <span className="font-mono text-[11px] text-muted-foreground">
+                  <span className="shrink-0 font-mono text-[10px] text-muted-foreground sm:text-[11px]">
                     {item.year}
                   </span>
                 </div>
-                <span className="font-serif text-xl leading-snug text-foreground">
+                <span className="line-clamp-2 font-serif text-base leading-snug text-foreground sm:text-xl">
                   {pick(item.title)}
                 </span>
               </div>
-            </button>
+            </motion.button>
           ))}
         </div>
       </div>

@@ -1,4 +1,11 @@
 import * as React from "react";
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+} from "framer-motion";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -19,6 +26,14 @@ export function Navbar() {
   const [mobileOpen, setMobileOpen] = React.useState(false);
   const [activeId, setActiveId] = React.useState<string>("works");
   const menuButtonRef = React.useRef<HTMLButtonElement | null>(null);
+  const prefersReducedMotion = useReducedMotion();
+
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 220,
+    damping: 32,
+    restDelta: 0.001,
+  });
 
   const navItems: NavItem[] = React.useMemo(
     () => [
@@ -64,6 +79,9 @@ export function Navbar() {
   React.useEffect(() => {
     if (!mobileOpen) return;
 
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setMobileOpen(false);
@@ -72,7 +90,10 @@ export function Navbar() {
     };
 
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
   }, [mobileOpen]);
 
   const handleLinkClick = (id: string) => {
@@ -81,7 +102,15 @@ export function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-border/70 bg-[#FAF9F6]/85 backdrop-blur-md">
+    <header className="sticky top-0 z-50 w-full border-b border-border/70 bg-[#FAF9F6]/88 backdrop-blur-md">
+      {/* Subtle scroll progress hairline */}
+      {!prefersReducedMotion && (
+        <motion.div
+          aria-hidden="true"
+          style={{ scaleX }}
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] origin-left bg-foreground/75"
+        />
+      )}
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <a
           href="#top"
@@ -106,12 +135,23 @@ export function Navbar() {
                 href={item.href}
                 onClick={() => handleLinkClick(item.id)}
                 className={cn(
-                  "rounded-full px-3.5 py-1.5 text-xs font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  "relative rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   isActive
-                    ? "bg-card text-foreground shadow-[0_1px_3px_rgba(20,20,19,0.08)]"
+                    ? "text-foreground"
                     : "text-muted-foreground hover:text-foreground"
                 )}
               >
+                {isActive && (
+                  <motion.span
+                    layoutId="nav-active-pill"
+                    transition={
+                      prefersReducedMotion
+                        ? { duration: 0 }
+                        : { type: "spring", stiffness: 380, damping: 32 }
+                    }
+                    className="absolute inset-0 -z-10 rounded-full bg-card shadow-[0_1px_3px_rgba(20,20,19,0.08)]"
+                  />
+                )}
                 {item.label}
               </a>
             );
@@ -203,53 +243,90 @@ export function Navbar() {
         </div>
       </div>
 
-      {mobileOpen && (
-        <div
-          id="mobile-nav-drawer"
-          className="border-t border-border bg-[#FAF9F6] px-4 pt-3 pb-5 md:hidden"
-        >
-          <nav
-            aria-label="Mobile navigation"
-            className="mx-auto flex max-w-6xl flex-col gap-1"
-          >
-            {navItems.map((item) => {
-              const isActive = activeId === item.id;
-              return (
-                <a
-                  key={item.id}
-                  href={item.href}
-                  onClick={() => handleLinkClick(item.id)}
-                  className={cn(
-                    "flex min-h-[44px] items-center justify-between rounded-xl px-3.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                    isActive
-                      ? "bg-card text-foreground ring-1 ring-border"
-                      : "text-muted-foreground hover:bg-secondary hover:text-foreground"
-                  )}
-                >
-                  <span>{item.label}</span>
-                  <span
-                    className="font-mono text-[11px] text-muted-foreground"
-                    aria-hidden="true"
-                  >
-                    {item.href}
-                  </span>
-                </a>
-              );
-            })}
-
-            <div className="mt-2 border-t border-border pt-3">
-              <a
-                href="#contact"
-                onClick={() => setMobileOpen(false)}
-                className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      <AnimatePresence>
+        {mobileOpen && (
+          <>
+            <motion.div
+              aria-hidden="true"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: prefersReducedMotion ? 0 : 0.2 }}
+              onClick={() => setMobileOpen(false)}
+              className="fixed inset-0 top-16 z-40 bg-foreground/20 backdrop-blur-[2px] md:hidden"
+            />
+            <motion.div
+              id="mobile-nav-drawer"
+              initial={
+                prefersReducedMotion
+                  ? { opacity: 1 }
+                  : { opacity: 0, y: -12 }
+              }
+              animate={{ opacity: 1, y: 0 }}
+              exit={
+                prefersReducedMotion
+                  ? { opacity: 0 }
+                  : { opacity: 0, y: -10 }
+              }
+              transition={{
+                duration: prefersReducedMotion ? 0 : 0.24,
+                ease: [0.22, 1, 0.36, 1],
+              }}
+              className="relative z-50 border-t border-border bg-[#FAF9F6] px-4 pt-3 pb-5 shadow-lg md:hidden"
+            >
+              <nav
+                aria-label="Mobile navigation"
+                className="mx-auto flex max-w-6xl flex-col gap-1.5"
               >
-                <span>{copy.nav.cta}</span>
-                <ArrowUpRight className="size-4" aria-hidden="true" />
-              </a>
-            </div>
-          </nav>
-        </div>
-      )}
+                {navItems.map((item, idx) => {
+                  const isActive = activeId === item.id;
+                  return (
+                    <motion.a
+                      key={item.id}
+                      href={item.href}
+                      onClick={() => handleLinkClick(item.id)}
+                      initial={
+                        prefersReducedMotion ? false : { opacity: 0, x: -8 }
+                      }
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{
+                        duration: prefersReducedMotion ? 0 : 0.2,
+                        delay: prefersReducedMotion ? 0 : idx * 0.035,
+                        ease: [0.22, 1, 0.36, 1],
+                      }}
+                      className={cn(
+                        "flex min-h-[44px] items-center justify-between rounded-xl px-3.5 text-sm font-medium transition-colors active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                        isActive
+                          ? "bg-card text-foreground ring-1 ring-border"
+                          : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+                      )}
+                    >
+                      <span>{item.label}</span>
+                      <span
+                        className="font-mono text-[11px] text-muted-foreground"
+                        aria-hidden="true"
+                      >
+                        {item.href}
+                      </span>
+                    </motion.a>
+                  );
+                })}
+
+                <div className="mt-2 border-t border-border pt-3">
+                  <a
+                    href="#contact"
+                    onClick={() => setMobileOpen(false)}
+                    className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground transition-transform active:scale-[0.98] hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <span>{copy.nav.cta}</span>
+                    <ArrowUpRight className="size-4" aria-hidden="true" />
+                  </a>
+                </div>
+              </nav>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
     </header>
   );
 }
